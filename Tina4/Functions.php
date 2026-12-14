@@ -9,6 +9,14 @@
 namespace Tina4;
 
 
+// Data scans globals during bootstrap, before the application can run Initialize().
+if (!defined('TINA4_DATABASE_TYPES')) {
+    define('TINA4_DATABASE_TYPES', [
+        DataMySQL::class, DataFirebird::class, DataSQLite3::class,
+        DataMongoDb::class, DataPostgresql::class, DataMSSQL::class,
+    ]);
+}
+
 //Get the sub folders etc using the data class
 if (class_exists(Data::class, true)) {
     (new Data());

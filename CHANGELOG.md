@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.0.23] - 2026-12-14
+
+### Fixed
+- Set default database types before scanning globals so core no longer starts route discovery during bootstrap. Application overrides are preserved.
+
 ## [2.0.21] - 2026-03-14
 
 ### Changed
