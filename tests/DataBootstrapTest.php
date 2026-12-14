@@ -13,19 +13,35 @@ class DataBootstrapTest extends TestCase
         ], TINA4_DATABASE_TYPES);
     }
 
+    public function testDefaultsExistEvenWithoutDatabaseCandidates(): void
+    {
+        // Start without CLI globals that would otherwise trigger the scan.
+        $code = <<<'CODE'
+            unset($argv, $argc);
+            require 'vendor/autoload.php';
+            echo json_encode(defined('TINA4_DATABASE_TYPES'));
+            CODE;
+        $this->assertTrue($this->runBootstrap($code));
+    }
+
     public function testApplicationCanSupplyItsOwnDatabaseTypesBeforeAutoload(): void
     {
         // The PHPUnit bootstrap has already loaded core and defined the constant.
         $code = <<<'CODE'
             define('TINA4_DATABASE_TYPES', [PDO::class]);
             $DBA = new PDO('sqlite::memory:');
-            require $argv[1];
+            require 'vendor/autoload.php';
             $data = new Tina4\Data();
             echo json_encode([TINA4_DATABASE_TYPES, $data->DBA === $DBA]);
             CODE;
-        exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' '
-            . escapeshellarg(__DIR__ . '/../vendor/autoload.php') . ' 2>&1', $output, $status);
+        $this->assertSame([[PDO::class], true], $this->runBootstrap($code));
+    }
+
+    private function runBootstrap(string $code): mixed
+    {
+        $command = escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code);
+        exec('cd ' . escapeshellarg(dirname(__DIR__)) . ' && ' . $command . ' 2>&1', $output, $status);
         $this->assertSame(0, $status, implode("\n", $output));
-        $this->assertSame([[PDO::class], true], json_decode(implode("\n", $output), true));
+        return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
     }
 }
