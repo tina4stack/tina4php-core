@@ -70,8 +70,9 @@ class Data extends \StdClass
                     continue;
                 }
 
+                // While database types are defined in Tina4php during the Initialize that runs after this.
                 if (!defined("TINA4_DATABASE_TYPES")) {
-                    \Tina4\Initialize();
+                    define("TINA4_DATABASE_TYPES", ["Tina4\DataMySQL", "Tina4\DataFirebird", "Tina4\DataSQLite3", "Tina4\DataMongoDb", "Tina4\DataPostgresql", "Tina4\DataMSSQL"]);
                 }
 
                 if (is_object($GLOBAL) && in_array(get_class($GLOBAL), TINA4_DATABASE_TYPES)) {
